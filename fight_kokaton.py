@@ -153,6 +153,21 @@ class Score:
         self.img = self.fonto.render(f"スコア：{self.score}", 0, self.color_code)
         screen.blit(self.img, self.img_rct)
 
+class Explosion:
+    def __init__(self,bomb_rct):
+        explosion_img = pg.image.load("fig/explosion.gif")
+        self.img_lst = [explosion_img, pg.transform.flip(explosion_img, True, True)]
+        self.img_rct = bomb_rct
+        self.life = 100
+        self.lst_index = 0
+    
+    def update(self,screen):
+        self.life -= 1
+        if self.life >= 0 and self.life % 10 == 0:
+            self.lst_index += 1
+        screen.blit(self.img_lst[self.lst_index % 2], self.img_rct)
+
+
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
@@ -160,7 +175,9 @@ def main():
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
     bombs = [Bomb((255, 0, 0), 10) for i in range(NUM_OF_BOMBS)]
-    beam =  None  # ゲーム初期化時にはビームは存在しない
+    beams = []
+    explosions = []
+    # beam =  None  # ゲーム初期化時にはビームは存在しない
     score = Score()
     clock = pg.time.Clock()
     tmr = 0
@@ -170,10 +187,10 @@ def main():
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                beams.append(Beam(bird))            
         screen.blit(bg_img, [0, 0])
         
-        for index,i in enumerate(bombs):
+        for index_bomb,i in enumerate(bombs):
             if i is not None:
                 if bird.rct.colliderect(i.rct):
                     # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
@@ -181,21 +198,31 @@ def main():
                     pg.display.update()
                     time.sleep(1)
                     return
+                
+            for index_beam, j in enumerate(beams):
+                if j is not None and i is not None:
+                    if i.rct.colliderect(j.rct):
+                        bombs[index_bomb] = None
+                        beams[index_beam] = None
+                        explosions.append(Explosion(i.rct))
+                        score.score+=1
+                        bird.change_img(6,screen)
 
-            if beam is not None and i is not None:
-                if i.rct.colliderect(beam.rct):
-                    bombs[index] = None
-                    beam = None
-                    score.score+=1
-                    bird.change_img(6,screen)
-                bombs = [i for i in bombs if i is not None]
+            bombs = [i for i in bombs if i is not None]
+            beams = [i for i in beams if i is not None]
+            explosions = [i for i in explosions if i.life >= 0]
                 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None:
-            beam.update(screen)  
+        for i in beams:
+            if i.rct.left >= WIDTH:
+                beams.remove(i)
+                continue
+            i.update(screen)  
         for i in bombs: 
-                i.update(screen)
+            i.update(screen)
+        for i in explosions:
+            i.update(screen)
         score.update(screen)
         pg.display.update()
         tmr += 1

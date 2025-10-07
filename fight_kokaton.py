@@ -157,6 +157,9 @@ class Bomb:
 
 class Score:
     def __init__(self):
+        """
+        スコア表示のための情報を初期化する
+        """
         self.fonto = pg.font.SysFont("hgp創英角ﾎﾟｯﾌﾟ体", 30)
         self.color_code = (0, 255, 0)
         self.score = 0 
@@ -165,11 +168,20 @@ class Score:
         self.img_rct.center = ((150, HEIGHT - 50))
 
     def update(self,screen):
+        """
+        現在のスコアを表示する。
+        引数1　screen : 画面サーフェス
+        """
         self.img = self.fonto.render(f"スコア：{self.score}", 0, self.color_code)
         screen.blit(self.img, self.img_rct)
 
 class Explosion:
+
     def __init__(self,bomb_rct):
+        """
+        表示用の爆発画像を初期化する
+        引数 bomb_rct: 爆弾インスタンスの位置情報
+        """
         explosion_img = pg.image.load("fig/explosion.gif")
         self.img_lst = [explosion_img, pg.transform.flip(explosion_img, True, True)]
         self.img_rct = bomb_rct
@@ -177,6 +189,10 @@ class Explosion:
         self.lst_index = 0
     
     def update(self,screen):
+        """
+        爆発画像の切り替え、及び爆発画像の表示時間の減算をする
+        引数 screen :　画像サーフェス
+        """
         self.life -= 1
         if self.life >= 0 and self.life % 10 == 0:
             self.lst_index += 1

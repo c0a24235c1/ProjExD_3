@@ -10,6 +10,7 @@ WIDTH = 1100  # ゲームウィンドウの幅
 HEIGHT = 650  # ゲームウィンドウの高さ
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 NUM_OF_BOMBS = 5
+BOMB_PRODUCE = 2
 
 
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
@@ -121,7 +122,7 @@ class Bomb:
     """
     爆弾に関するクラス
     """
-    def __init__(self, color: tuple[int, int, int], rad: int):
+    def __init__(self, color: tuple[int, int, int], rad: int, bird:"Bird"):
         """
         引数に基づき爆弾円Surfaceを生成する
         引数1 color：爆弾円の色タプル
@@ -131,8 +132,15 @@ class Bomb:
         pg.draw.circle(self.img, color, (rad, rad), rad)
         self.img.set_colorkey((0, 0, 0))
         self.rct = self.img.get_rect()
-        self.rct.center = random.randint(0, WIDTH), random.randint(0, HEIGHT)
-        self.vx, self.vy = +5, +5
+        while True:
+            self.rct.centerx = random.randint(0, WIDTH)
+            if bird.rct.centerx - 50 <= self.rct.centerx <= bird.rct.centerx + 50:
+                continue
+            self.rct.centery = random.randint(0, HEIGHT)
+            if bird.rct.centery - 50 <= self.rct.centery <= bird.rct.centerx + 50:
+                continue
+            break                
+        self.vx, self.vy = random.randrange(-10,8), random.randrange(-10,8)
 
     def update(self, screen: pg.Surface):
         """
@@ -181,7 +189,7 @@ def main():
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
-    bombs = [Bomb((255, 0, 0), 10) for i in range(NUM_OF_BOMBS)]
+    bombs = [Bomb((255, 0, 0), 10,bird) for i in range(NUM_OF_BOMBS)]
     beams = []
     # beams = []
     explosions = []
@@ -210,6 +218,9 @@ def main():
             for index_beam, j in enumerate(beams):
                 if j is not None and i is not None:
                     if i.rct.colliderect(j.rct):
+                        if len(bombs) <= 20:
+                            for add_bomb in range(BOMB_PRODUCE): 
+                                bombs.append(Bomb((255, 0, 0), 10, bird))
                         bombs[index_bomb] = None
                         beams[index_beam] = None
                         explosions.append(Explosion(i.rct))

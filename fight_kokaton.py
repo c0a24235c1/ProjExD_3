@@ -1,5 +1,6 @@
 import os
 import random
+import math
 import sys
 import time
 import pygame as pg
@@ -56,6 +57,7 @@ class Bird:
         self.img = __class__.imgs[(+5, 0)]
         self.rct: pg.Rect = self.img.get_rect()
         self.rct.center = xy
+        self.dire = (+5, 0)
 
     def change_img(self, num: int, screen: pg.Surface):
         """
@@ -78,6 +80,8 @@ class Bird:
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1]
         self.rct.move_ip(sum_mv)
+        if sum_mv != [0, 0]:
+            self.dire = tuple(sum_mv)
         if check_bound(self.rct) != (True, True):
             self.rct.move_ip(-sum_mv[0], -sum_mv[1])
         if not (sum_mv[0] == 0 and sum_mv[1] == 0):
@@ -98,7 +102,9 @@ class Beam:
         self.rct = self.img.get_rect()
         self.rct.centery = bird.rct.centery
         self.rct.left = bird.rct.left
-        self.vx, self.vy = +5, 0
+        self.vx, self.vy = bird.dire[0], bird.dire[1]
+        self.deg = math.degrees(math.atan2(self.vy*-1,self.vx))
+        self.img = pg.transform.rotozoom(self.img, self.deg, 1.0)
 
     def update(self, screen: pg.Surface):
         """

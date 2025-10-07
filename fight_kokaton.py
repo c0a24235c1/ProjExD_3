@@ -160,7 +160,8 @@ def main():
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
     bombs = [Bomb((255, 0, 0), 10) for i in range(NUM_OF_BOMBS)]
-    beam =  None  # ゲーム初期化時にはビームは存在しない
+    beams = []
+    # beam =  None  # ゲーム初期化時にはビームは存在しない
     score = Score()
     clock = pg.time.Clock()
     tmr = 0
@@ -170,10 +171,10 @@ def main():
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                beams.append(Beam(bird))            
         screen.blit(bg_img, [0, 0])
         
-        for index,i in enumerate(bombs):
+        for index_bomb,i in enumerate(bombs):
             if i is not None:
                 if bird.rct.colliderect(i.rct):
                     # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
@@ -181,21 +182,27 @@ def main():
                     pg.display.update()
                     time.sleep(1)
                     return
+                
+            for index_beam, j in enumerate(beams):
+                if j is not None and i is not None:
+                    if i.rct.colliderect(j.rct):
+                        bombs[index_bomb] = None
+                        beams[index_beam] = None
+                        score.score+=1
+                        bird.change_img(6,screen)
 
-            if beam is not None and i is not None:
-                if i.rct.colliderect(beam.rct):
-                    bombs[index] = None
-                    beam = None
-                    score.score+=1
-                    bird.change_img(6,screen)
-                bombs = [i for i in bombs if i is not None]
+            bombs = [i for i in bombs if i is not None]
+            beams = [i for i in beams if i is not None]
                 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None:
-            beam.update(screen)  
+        for i in beams:
+            if i.rct.left >= WIDTH:
+                beams.remove(i)
+                continue
+            i.update(screen)  
         for i in bombs: 
-                i.update(screen)
+            i.update(screen)
         score.update(screen)
         pg.display.update()
         tmr += 1

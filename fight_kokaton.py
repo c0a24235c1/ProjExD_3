@@ -176,6 +176,7 @@ def main():
     bird = Bird((300, 200))
     bombs = [Bomb((255, 0, 0), 10) for i in range(NUM_OF_BOMBS)]
     beams = []
+    # beams = []
     explosions = []
     # beam =  None  # ゲーム初期化時にはビームは存在しない
     score = Score()

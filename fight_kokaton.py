@@ -8,6 +8,7 @@ import pygame as pg
 WIDTH = 1100  # ゲームウィンドウの幅
 HEIGHT = 650  # ゲームウィンドウの高さ
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+NUM_OF_BOMBS = 5
 
 
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
@@ -145,7 +146,7 @@ def main():
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
-    bomb = Bomb((255, 0, 0), 10)
+    bombs = [Bomb((255, 0, 0), 10) for i in range(NUM_OF_BOMBS)]
     beam =  None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
     tmr = 0
@@ -158,6 +159,16 @@ def main():
                 beam = Beam(bird)            
         screen.blit(bg_img, [0, 0])
         
+<<<<<<< HEAD
+        for index,i in enumerate(bombs):
+            if i is not None:
+                if bird.rct.colliderect(i.rct):
+                    # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
+                    bird.change_img(8, screen)
+                    pg.display.update()
+                    time.sleep(1)
+                    return
+=======
         if bomb is not None:
             if bird.rct.colliderect(bomb.rct):
                 # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
@@ -168,18 +179,21 @@ def main():
                 pg.display.update()
                 time.sleep(1)
                 return
+>>>>>>> gameover
 
-        if beam is not None and bomb is not None:
-            if bomb.rct.colliderect(beam.rct):
-                bomb = None
-                beam = None
-                bird.change_img(6,screen)
+            if beam is not None and i is not None:
+                if i.rct.colliderect(beam.rct):
+                    bombs[index] = None
+                    beam = None
+                    bird.change_img(6,screen)
+                bombs = [i for i in bombs if i is not None]
+                
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
         if beam is not None:
             beam.update(screen)  
-        if bomb is not None: 
-            bomb.update(screen)
+        for i in bombs: 
+                i.update(screen)
         pg.display.update()
         tmr += 1
         clock.tick(50)

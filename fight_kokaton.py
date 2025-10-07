@@ -100,9 +100,10 @@ class Beam:
         """
         self.img = pg.image.load(f"fig/beam.png")
         self.rct = self.img.get_rect()
-        self.rct.centery = bird.rct.centery
         self.rct.left = bird.rct.left
         self.vx, self.vy = bird.dire[0], bird.dire[1]
+        self.rct.centerx = (bird.rct.centerx + bird.img.get_width() * self.vx / 5)
+        self.rct.centery = (bird.rct.centery + bird.img.get_height() * self.vy / 5)
         self.deg = math.degrees(math.atan2(self.vy*-1,self.vx))
         self.img = pg.transform.rotozoom(self.img, self.deg, 1.0)
 
